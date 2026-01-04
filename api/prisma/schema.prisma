@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum IntentStatus {
+  CREATED
+  PENDING
+  SEEN
+  PAID
+  EXPIRED
+  FAILED
+}
+
+model Merchant {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  intents   PaymentIntent[]
+}
+
+model PaymentIntent {
+  id            String       @id @default(cuid())
+  merchantId    String
+  merchant      Merchant     @relation(fields: [merchantId], references: [id])
+
+  amountInInr   Int
+  ethAmount     String       // store as decimal string
+  toAddress     String
+  chainId       Int
+
+  status        IntentStatus @default(PENDING)
+  txHash        String?      @unique
+  expiresAt     DateTime
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+}
