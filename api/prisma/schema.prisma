@@ -32,7 +32,7 @@ model PaymentIntent {
 
   amountInInr     Int
   ethAmount       String       // display value (e.g. "0.00123456")
-  requiredValueWei String      // exact required amount in wei (string bigint)
+  requiredValueWei String?     // exact required amount in wei (string bigint)
 
   toAddress       String
   chainId         Int
