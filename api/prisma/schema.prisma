@@ -12,6 +12,8 @@ enum IntentStatus {
   PENDING
   SEEN
   PAID
+  SETTLING
+  SETTLED
   EXPIRED
   FAILED
 }
@@ -24,18 +26,31 @@ model Merchant {
 }
 
 model PaymentIntent {
-  id            String       @id @default(cuid())
-  merchantId    String
-  merchant      Merchant     @relation(fields: [merchantId], references: [id])
+  id              String       @id @default(cuid())
+  merchantId      String
+  merchant        Merchant     @relation(fields: [merchantId], references: [id])
 
-  amountInInr   Int
-  ethAmount     String       // store as decimal string
-  toAddress     String
-  chainId       Int
+  amountInInr     Int
+  ethAmount       String       // display value (e.g. "0.00123456")
+  requiredValueWei String      // exact required amount in wei (string bigint)
 
-  status        IntentStatus @default(PENDING)
-  txHash        String?      @unique
-  expiresAt     DateTime
-  createdAt     DateTime     @default(now())
-  updatedAt     DateTime     @updatedAt
+  toAddress       String
+  chainId         Int
+
+  status          IntentStatus @default(PENDING)
+
+  txHash          String?      @unique
+  fromAddress     String?
+  receivedValueWei String?
+  confirmedBlock  Int?
+  confirmedAt     DateTime?
+  settledAt       DateTime?
+
+  failureReason   String?
+
+  expiresAt       DateTime
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([merchantId, createdAt])
 }
